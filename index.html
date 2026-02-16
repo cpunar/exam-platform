@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam Platform</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <!-- themes for different users -->
+    <div class="theme-controls">
+        <label>🎨 Theme:</label>
+        <select id="themeSelector">
+            <option value="default">Default Blue</option>
+            <option value="dark">Midnight Dark</option>
+            <option value="forest">Forest Green</option>
+            <option value="sunset">Sunset Warm</option>
+        </select>
+    </div>
+
+    <!-- Main App Container -->
+    <main class="app-container">
+        
+        <!-- Authentication (Login/Register) -->
+        <section id="authSection" class="auth-section">
+            <div class="auth-card">
+                <!-- Toggle between Login and Register -->
+                <div class="auth-tabs">
+                    <button class="tab-btn active" data-tab="login">Login</button>
+                    <button class="tab-btn" data-tab="register">Register</button>
+                </div>
+
+                <!-- LOGIN FORM -->
+                <form id="loginForm" class="auth-form">
+                    <h2>Welcome Back! 👋</h2>
+                    <p class="subtitle">Enter your credentials to access your account</p>
+                    
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" placeholder="you@example.com" required>
+                        <span class="error-msg" id="loginEmailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="loginPassword">Password</label>
+                        <input type="password" id="loginPassword" placeholder="••••••••" required>
+                        <span class="error-msg" id="loginPasswordError"></span>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-full">Sign In</button>
+                </form>
+
+                <!-- REGISTER FORM (hidden by default) -->
+                <form id="registerForm" class="auth-form hidden">
+                    <h2>Create Account 🎓</h2>
+                    <p class="subtitle">Join as a Teacher or Student</p>
+                    
+                    <div class="form-group">
+                        <label for="regName">Full Name</label>
+                        <input type="text" id="regName" placeholder="John Doe" required>
+                        <span class="error-msg" id="regNameError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regEmail">Email</label>
+                        <input type="email" id="regEmail" placeholder="you@example.com" required>
+                        <span class="error-msg" id="regEmailError"></span>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="regPassword">Password</label>
+                        <input type="password" id="regPassword" placeholder="Min 6 characters" required minlength="6">
+                        <span class="error-msg" id="regPasswordError"></span>
+                    </div>
+
+                    <!-- ROLE SELECTION -->
+                    <div class="form-group">
+                        <label>I am a:</label>
+                        <div class="role-selector">
+                            <label class="role-option">
+                                <input type="radio" name="role" value="student" checked>
+                                <span class="role-card">
+                                    <span class="role-icon">👨‍🎓</span>
+                                    <span class="role-label">Student</span>
+                                    <span class="role-desc">Take exams & view results</span>
+                                </span>
+                            </label>
+                            <label class="role-option">
+                                <input type="radio" name="role" value="teacher">
+                                <span class="role-card">
+                                    <span class="role-icon">👨‍🏫</span>
+                                    <span class="role-label">Teacher</span>
+                                    <span class="role-desc">Create & grade exams</span>
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn-primary btn-full">Create Account</button>
+                </form>
+            </div>
+        </section>
+
+        <!-- VIEW 2: DASHBOARD (Hidden initially)-->
+        <section id="dashboardSection" class="dashboard-section hidden">
+            
+            <!-- Header with user info and logout -->
+            <header class="dashboard-header">
+                <div class="user-info">
+                    <span id="userAvatar" class="avatar">👤</span>
+                    <div>
+                        <h2 id="userName">User Name</h2>
+                        <span id="userRole" class="role-badge">Role</span>
+                    </div>
+                </div>
+                <button id="logoutBtn" class="btn-secondary">Logout</button>
+            </header>
+
+            <!-- TEACHER DASHBOARD -->
+            <div id="teacherDashboard" class="role-dashboard hidden">
+                
+                <!-- Navigation Tabs -->
+                <nav class="dashboard-nav">
+                    <button class="nav-btn active" data-view="overview">Overview</button>
+                    <button class="nav-btn" data-view="create">Create Quiz</button>
+                    <button class="nav-btn" data-view="myquizzes">My Quizzes</button>
+                    <button class="nav-btn" data-view="grading">Grade Work <span id="gradeBadge" class="nav-badge">0</span></button>
+                </nav>
+
+                <!-- VIEW 1: Overview -->
+                <div id="teacherOverview" class="dashboard-view">
+                    <h1>Teacher Dashboard</h1>
+                    <div class="dashboard-grid">
+                        <div class="stat-card clickable" onclick="switchTeacherView('myquizzes')">
+                            <h3>My Quizzes</h3>
+                            <p class="stat-number" id="totalQuizzes">0</p>
+                            <span class="stat-label">Click to manage</span>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Total Submissions</h3>
+                            <p class="stat-number" id="totalSubmissions">0</p>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Pending Grades</h3>
+                            <p class="stat-number" id="pendingGrades">0</p>
+                            <span class="stat-label">Written exams to grade</span>
+                        </div>
+                    </div>
+                    
+                    <!-- Recent Activity -->
+                    <div class="recent-section">
+                        <h2>Recent Quizzes</h2>
+                        <div id="recentQuizzesList" class="quiz-list">
+                            <p class="empty-state">No quizzes created yet. <button class="link-btn" onclick="switchTeacherView('create')">Create your first quiz!</button></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: Create Quiz -->
+                <div id="createQuizView" class="dashboard-view hidden">
+                    <div class="quiz-creator-header">
+                        <h1>Create New Quiz</h1>
+                        <div class="creator-actions">
+                            <button type="button" class="btn-secondary" onclick="saveQuizDraft()">Save Draft</button>
+                            <button type="button" class="btn-primary" onclick="publishQuiz()">Publish Quiz</button>
+                        </div>
+                    </div>
+
+                    <form id="quizCreatorForm" class="quiz-creator-form">
+                        <!-- Quiz Metadata -->
+                        <div class="form-section">
+                            <h3>Quiz Details</h3>
+                            
+                            <div class="form-group">
+                                <label for="quizTitle">Quiz Title *</label>
+                                <input type="text" id="quizTitle" placeholder="e.g., Midterm Exam - JavaScript Basics" required>
+                            </div>
+
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="quizSubject">Subject/Topic</label>
+                                    <input type="text" id="quizSubject" placeholder="e.g., Programming">
+                                </div>
+                                <div class="form-group">
+                                    <label for="quizTimeLimit">Time Limit (minutes) *</label>
+                                    <input type="number" id="quizTimeLimit" min="1" max="180" value="30" required>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="quizDescription">Description</label>
+                                <textarea id="quizDescription" rows="3" placeholder="Brief description of what this quiz covers..."></textarea>
+                            </div>
+
+                            <div class="form-group">
+                                <label for="quizInstructions">Student Instructions</label>
+                                <textarea id="quizInstructions" rows="2" placeholder="Special instructions for students before they start..."></textarea>
+                            </div>
+                        </div>
+
+                        <!-- Questions Section -->
+                        <div class="form-section">
+                            <div class="section-header">
+                                <h3>Questions</h3>
+                                <span id="questionCount" class="badge">0 questions</span>
+                            </div>
+
+                            <!-- Questions Container -->
+                            <div id="questionsContainer" class="questions-container">
+                                <div class="empty-questions">
+                                    <p>No questions added yet.</p>
+                                    <p class="hint">Use the buttons below to add your first question!</p>
+                                </div>
+                            </div>
+
+                            <!-- Add Question Buttons -->
+                            <div class="add-question-actions">
+                                <button type="button" class="btn-add-question" onclick="addQuestion('mcq')">
+                                    <span class="icon">🔘</span>
+                                    <span>Add Multiple Choice</span>
+                                </button>
+                                <button type="button" class="btn-add-question" onclick="addQuestion('written')">
+                                    <span class="icon">✍️</span>
+                                    <span>Add Written Question</span>
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                </div>
+
+                <!-- VIEW 3: My Quizzes -->
+                <div id="myQuizzesView" class="dashboard-view hidden">
+                    <div class="view-header">
+                        <h1>My Quizzes</h1>
+                        <button class="btn-primary" onclick="switchTeacherView('create')">+ Create New</button>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="filter-tabs">
+                        <button class="filter-btn active" data-filter="all">All</button>
+                        <button class="filter-btn" data-filter="published">Published</button>
+                        <button class="filter-btn" data-filter="draft">Drafts</button>
+                    </div>
+                    
+                    <!-- Quizzes List -->
+                    <div id="allQuizzesList" class="quizzes-grid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- VIEW 4: Grade Submissions -->
+                <div id="gradingView" class="dashboard-view hidden">
+                    <div class="view-header">
+                        <h1>Grade Submissions</h1>
+                        <div class="stats-row">
+                            <span class="stat-pill" id="pendingCount">0 pending</span>
+                            <span class="stat-pill" id="gradedToday">0 graded today</span>
+                        </div>
+                    </div>
+
+                    <!-- Filter Tabs -->
+                    <div class="filter-tabs">
+                        <button class="filter-btn active" data-grade-filter="pending">Pending Review</button>
+                        <button class="filter-btn" data-grade-filter="graded">Recently Graded</button>
+                        <button class="filter-btn" data-grade-filter="all">All Submissions</button>
+                    </div>
+
+                    <!-- Submissions List -->
+                    <div id="submissionsList" class="submissions-container">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+            </div><!-- /teacherDashboard -->
+
+            <!--  STUDENT DASHBOARD -->
+            <div id="studentDashboard" class="role-dashboard hidden">
+                
+                <!-- Navigation -->
+                <nav class="dashboard-nav">
+                    <button class="nav-btn active" data-view="student-overview">Overview</button>
+                    <button class="nav-btn" data-view="available">Available Quizzes</button>
+                    <button class="nav-btn" data-view="my-results">My Results</button>
+                </nav>
+
+                <!-- VIEW 1: Student Overview -->
+                <div id="studentOverview" class="dashboard-view">
+                    <h1>Student Dashboard</h1>
+                    
+                    <!-- Stats Cards -->
+                    <div class="dashboard-grid">
+                        <div class="stat-card clickable" onclick="switchStudentView('available')">
+                            <h3>Available Quizzes</h3>
+                            <p class="stat-number" id="availableCount">0</p>
+                            <span class="stat-label">Ready to take</span>
+                        </div>
+                        <div class="stat-card clickable" onclick="switchStudentView('my-results')">
+                            <h3>Completed</h3>
+                            <p class="stat-number" id="completedCount">0</p>
+                            <span class="stat-label">View results</span>
+                        </div>
+                        <div class="stat-card">
+                            <h3>Average Score</h3>
+                            <p class="stat-number" id="averageScore">-</p>
+                            <span class="stat-label">Across all quizzes</span>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity -->
+                    <div class="recent-section">
+                        <h2>Recent Activity</h2>
+                        <div id="studentRecentActivity" class="activity-list">
+                            <p class="empty-state">No activity yet. Start by taking a quiz!</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- VIEW 2: Available Quizzes -->
+                <div id="availableQuizzesView" class="dashboard-view hidden">
+                    <div class="view-header">
+                        <h1>Available Quizzes</h1>
+                        <p class="subtitle">Select a quiz to start. You have one attempt per quiz.</p>
+                    </div>
+
+                    <div id="availableQuizzesList" class="quizzes-grid">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+                <!-- VIEW 3: My Results -->
+                <div id="myResultsView" class="dashboard-view hidden">
+                    <div class="view-header">
+                        <h1>My Results</h1>
+                    </div>
+
+                    <div id="resultsList" class="results-container">
+                        <!-- Populated by JavaScript -->
+                    </div>
+                </div>
+
+            </div><!-- /studentDashboard -->
+
+        </section><!-- /dashboardSection -->
+
+    </main><!-- /app-container -->
+
+    <!-- MODALS (Outside main container) -->
+
+    <!-- Quiz Instructions Modal -->
+    <div id="instructionsModal" class="modal-overlay hidden">
+        <div class="modal-card">
+            <h2 id="instrQuizTitle">Quiz Title</h2>
+            <div class="instr-details">
+                <p><strong>Subject:</strong> <span id="instrSubject">-</span></p>
+                <p><strong>Duration:</strong> <span id="instrDuration">-</span> minutes</p>
+                <p><strong>Questions:</strong> <span id="instrQuestions">-</span></p>
+                <p><strong>Total Points:</strong> <span id="instrPoints">-</span></p>
+            </div>
+            <div class="instr-section">
+                <h3>Instructions:</h3>
+                <p id="instrText">No specific instructions.</p>
+            </div>
+            <div class="instr-warning">
+                <p>⚠️ Important Rules:</p>
+                <ul>
+                    <li>You have only one attempt</li>
+                    <li>Timer cannot be paused</li>
+                    <li>Quiz auto-submits when time runs out</li>
+                    <li>Multiple choice questions are auto-graded</li>
+                    <li>Written answers will be graded by your teacher</li>
+                </ul>
+            </div>
+            <div class="modal-actions">
+                <button class="btn-secondary" onclick="closeInstructions()">Cancel</button>
+                <button class="btn-primary" onclick="startQuiz()">Start Quiz →</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Quiz Taking Modal -->
+    <div id="quizTakingModal" class="modal-overlay hidden">
+        <div class="quiz-modal">
+            
+            <!-- Quiz Header -->
+            <div class="quiz-header">
+                <div class="quiz-info">
+                    <h2 id="takingQuizTitle">Quiz Title</h2>
+                    <span id="takingQuizSubject">Subject</span>
+                </div>
+                <div class="quiz-timer" id="quizTimer">
+                    <span class="timer-icon">⏱️</span>
+                    <span class="timer-display">30:00</span>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-bar" id="progressBar" style="width: 0%"></div>
+                <span class="progress-text" id="progressText">Question 1 of 5</span>
+            </div>
+
+            <!-- Quiz Content -->
+            <div class="quiz-content" id="quizContent">
+                <!-- Questions injected here -->
+            </div>
+
+            <!-- Navigation -->
+            <div class="quiz-navigation">
+                <button class="btn-secondary" id="prevBtn" onclick="navigateQuestion(-1)">← Previous</button>
+                <div class="question-dots" id="questionDots"></div>
+                <button class="btn-primary" id="nextBtn" onclick="navigateQuestion(1)">Next →</button>
+            </div>
+
+            <!-- Submit Section -->
+            <div class="quiz-submit-section">
+                <button class="btn-submit" onclick="submitQuiz()">Submit Quiz</button>
+                <p class="submit-warning">⚠️ Once submitted, you cannot change your answers</p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Grading Modal -->
+    <div id="gradingModal" class="modal-overlay hidden">
+        <div class="grading-modal">
+            <div class="grading-header">
+                <div>
+                    <h2 id="gradingQuizTitle">Quiz Title</h2>
+                    <p id="gradingStudentInfo">Student Name • Date</p>
+                </div>
+                <button class="close-btn" onclick="closeGradingModal()">×</button>
+            </div>
+
+            <div class="grading-content">
+                <!-- Left: Questions & Answers -->
+                <div class="grading-questions">
+                    <div class="grading-tabs">
+                        <button class="tab-btn active" data-grade-tab="all" onclick="renderGradingQuestions('all')">All</button>
+                        <button class="tab-btn" data-grade-tab="pending" onclick="renderGradingQuestions('pending')">Pending</button>
+                        <button class="tab-btn" data-grade-tab="graded" onclick="renderGradingQuestions('graded')">Graded</button>
+                    </div>
+                    
+                    <div id="gradingQuestionsList" class="grading-list">
+                        <!-- Questions render here -->
+                    </div>
+                </div>
+
+                <!-- Right: Summary & Actions -->
+                <div class="grading-sidebar">
+                    <div class="score-summary">
+                        <h3>Score Summary</h3>
+                        <div class="score-breakdown">
+                            <div class="score-row">
+                                <span>Auto-graded:</span>
+                                <span id="autoGradedScore">0/0</span>
+                            </div>
+                            <div class="score-row">
+                                <span>Manual:</span>
+                                <span id="manualScore">0/0</span>
+                            </div>
+                            <div class="score-row total">
+                                <span>Total:</span>
+                                <span id="totalScoreDisplay">0%</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="grading-actions">
+                        <button class="btn-secondary" onclick="saveGradingProgress()">💾 Save Progress</button>
+                        <button class="btn-primary" onclick="finalizeGrading()">✓ Finalize Grades</button>
+                    </div>
+
+                    <div class="grading-tips">
+                        <h4>💡 Grading Tips</h4>
+                        <ul>
+                            <li>Check model answers in quiz editor</li>
+                            <li>Provide constructive feedback</li>
+                            <li>Be consistent with point allocation</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toastContainer" class="toast-container"></div>
+
+    <script src="js/app.js"></script>
+</body>
+</html>
